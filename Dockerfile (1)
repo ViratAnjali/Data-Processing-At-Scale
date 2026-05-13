@@ -1,0 +1,22 @@
+FROM postgres:14
+
+# Install required dependencies
+RUN apt-get update && apt-get install -y \
+    git build-essential \
+    default-libmysqlclient-dev libpq-dev postgresql-server-dev-14 \
+    bc libpam-dev libedit-dev libkrb5-dev \
+    libselinux1-dev liblz4-dev libreadline-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Clone and build pg_bulkload
+RUN git clone https://github.com/ossc-db/pg_bulkload.git \
+    && cd pg_bulkload \
+    && make \
+    && make install \
+    && cd .. && rm -rf pg_bulkload  # Clean up to reduce image size
+
+# Expose PostgreSQL default port
+EXPOSE 5432
+
+# Use PostgreSQL's default entrypoint
+CMD ["postgres"]
